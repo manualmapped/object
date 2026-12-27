@@ -118,11 +118,13 @@ where
     fn align(&self) -> u64 {
         // The default section alignment is 4.
         if let Some(aux_header) = self.file.aux_header {
-            match self.kind() {
-                SectionKind::Text => aux_header.o_algntext().into(),
-                SectionKind::Data => aux_header.o_algndata().into(),
-                _ => 4,
-            }
+            // The auxiliary header holds the log base 2 of the alignment.
+            let shift = match self.kind() {
+                SectionKind::Text => aux_header.o_algntext(),
+                SectionKind::Data => aux_header.o_algndata(),
+                _ => return 4,
+            };
+            1u64.checked_shl(shift.into()).unwrap_or(4)
         } else {
             4
         }

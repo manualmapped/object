@@ -5,3 +5,4 @@ mod elf;
 mod goff;
 mod macho;
 mod wasm;
+mod xcoff;
